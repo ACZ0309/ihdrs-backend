@@ -1,4 +1,4 @@
-// SecurityConfig.java - Security配置类
+// SecurityConfig.java
 package com.ihdrs.backend.config;
 
 import com.ihdrs.backend.security.JwtAuthenticationFilter;
@@ -16,6 +16,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod;
+
 
 import java.util.Arrays;
 
@@ -49,6 +51,13 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html"
                         ).permitAll()
+
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // 只要“已登录”即可访问当前用户自己的接口
+                        .requestMatchers(HttpMethod.GET, "/users/me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/users/me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/users/password").authenticated()
 
                         // 需要USER或ADMIN角色的端点
                         .requestMatchers(

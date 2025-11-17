@@ -9,7 +9,7 @@ import 'nprogress/nprogress.css'
 
 // 创建axios实例
 const service = axios.create({
-    baseURL: 'http://localhost:8080/api' || '/api',
+    baseURL: '/api',
     timeout: 30000,
     headers: {
         'Content-Type': 'application/json;charset=UTF-8'
@@ -30,8 +30,9 @@ service.interceptors.request.use(
 
         // 添加token到请求头
         const userStore = useUserStore()
-        if (userStore.token) {
-            config.headers.Authorization = `Bearer ${userStore.token}`
+        const token = userStore?.token || localStorage.getItem('ihdrs_token')
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`
         }
 
         // 打印请求信息
@@ -145,6 +146,17 @@ export const put = (url, data = {}) => {
 export const del = (url, params = {}) => {
     return service({
         method: 'delete',
+        url,
+        params
+    })
+}
+
+/**
+ * PUT 请求（支持查询参数）
+ */
+export const putWithParams = (url, params = {}) => {
+    return service({
+        method: 'put',
         url,
         params
     })

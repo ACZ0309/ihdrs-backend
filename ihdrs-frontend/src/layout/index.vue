@@ -28,6 +28,7 @@
               router
           >
             <template v-for="route in menuRoutes" :key="route.path">
+              <template v-if="route.meta?.title || route.children?.[0]?.meta?.title">
               <!-- 有子菜单的情况 -->
               <el-sub-menu
                   v-if="route.children && route.children.length > 1"
@@ -62,6 +63,7 @@
                 </el-icon>
                 <span>{{ route.meta?.title || route.children?.[0]?.meta?.title }}</span>
               </el-menu-item>
+                </template>
             </template>
           </el-menu>
         </el-scrollbar>
@@ -129,7 +131,7 @@
                 <el-dropdown-menu>
                   <el-dropdown-item command="profile">
                     <el-icon><User /></el-icon>
-                    个人资料
+                    个人中心
                   </el-dropdown-item>
                   <el-dropdown-item command="settings">
                     <el-icon><Setting /></el-icon>
@@ -209,7 +211,6 @@ const activeMenu = computed(() => {
   return path
 })
 
-// 面包屑导航
 const breadcrumbItems = computed(() => {
   const matched = route.matched.filter(item => item.meta && item.meta.title)
   const breadcrumbs = []
@@ -274,12 +275,13 @@ const handleLogout = async () => {
     )
     userStore.logout()
   } catch {
-    // 用户取消操作
   }
 }
 
 // 确保菜单路径为绝对路径
 const normalizePath = (route) => {
+  if (route.meta?.hideInMenu) return ''
+
   const path = route.children?.[0]?.path || route.path
   if (!path.startsWith('/')) {
     const parentPath = route.path === '/' ? '' : route.path
@@ -293,9 +295,7 @@ const normalizeChildPath = (parent, child) => {
   return `${parent.path}/${child.path}`.replace(/\/+/g, '/')
 }
 
-// 监听路由变化
 watch(route, (to) => {
-  // 添加缓存页面
   if (to.meta.keepAlive) {
     const componentName = to.matched[to.matched.length - 1]?.components?.default?.name
     if (componentName && !cachedViews.value.includes(componentName)) {

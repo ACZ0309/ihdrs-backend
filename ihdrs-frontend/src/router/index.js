@@ -53,6 +53,30 @@ export const routes = [
             }*/
         ]
     },
+    // 个人中心
+    {
+        path: '/account',
+        component: () => import('@/layout/index.vue'),
+        redirect: '/account/profile',
+        meta: {
+            title: '个人中心',
+            icon: 'User',
+            requireAuth: true,
+            hideInMenu: true },
+        children: [
+            {
+                path: 'profile',
+                name: 'AccountProfile',
+                component: () => import('@/views/profile/index.vue'),
+                meta: { title: '个人资料', requireAuth: true, hideInMenu: true }
+            }
+            // 以后可继续加：
+            // { path: 'security', name: 'AccountSecurity', component: () => import('@/views/profile/security.vue'), meta: { title: '安全设置', requireAuth: true, hideInMenu: true } },
+            // { path: 'preference', name: 'AccountPreference', component: () => import('@/views/profile/preference.vue'), meta: { title: '偏好设置', requireAuth: true, hideInMenu: true } },
+        ]
+    },
+
+    { path: '/profile', redirect: '/account/profile' },
     {
         path: '/recognition',
         component: () => import('@/layout/index.vue'),
@@ -137,12 +161,12 @@ export const routes = [
             icon: 'User',
             requireAuth: true,
             roles: ['ADMIN']
-        }/*,
+        },
         children: [
             {
                 path: 'list',
                 name: 'UserList',
-                component: () => import('@/views/users/list.vue'),
+                component: () => import('@/views/users/UserManagement.vue'),
                 meta: {
                     title: '用户列表',
                     icon: 'List',
@@ -150,7 +174,7 @@ export const routes = [
                     roles: ['ADMIN']
                 }
             }
-        ]*/
+        ]
     },
     {
         path: '/statistics',
@@ -199,18 +223,14 @@ const router = createRouter({
     }
 })
 
-// 路由守卫
 router.beforeEach(async (to, from, next) => {
     NProgress.start()
 
     const userStore = useUserStore()
 
-    // 设置页面标题
     document.title = `${to.meta.title || '页面'} - IHDRS管理系统`
 
-    // 不需要认证的页面直接放行
     if (!to.meta.requireAuth) {
-        // 如果已登录用户访问登录页，重定向到首页
         if (userStore.isLoggedIn && (to.path === '/login' || to.path === '/register')) {
             next('/')
             return
@@ -219,7 +239,6 @@ router.beforeEach(async (to, from, next) => {
         return
     }
 
-    // 需要认证的页面
     if (!userStore.isLoggedIn) {
         ElMessage.warning('请先登录')
         next({
@@ -229,7 +248,6 @@ router.beforeEach(async (to, from, next) => {
         return
     }
 
-    // 验证token有效性
     const isTokenValid = await userStore.validateToken()
     if (!isTokenValid) {
         next({
