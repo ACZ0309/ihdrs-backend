@@ -35,3 +35,39 @@
     where
         u1_0.user_id=?
 2025-11-18 00:20:53 [HikariPool-15:housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-15 - Thread starvation or clock leap detected (housekeeper delta=16m23s38ms70µs500ns).
+2025-11-18 00:26:19 [http-nio-8080-exec-2] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.user_id,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.last_login_time,
+        u1_0.login_count,
+        u1_0.password_hash,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.salt,
+        u1_0.status,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
+2025-11-18 00:26:19 [http-nio-8080-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.user_id,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.last_login_time,
+        u1_0.login_count,
+        u1_0.password_hash,
+        u1_0.phone,
+        u1_0.role,
+        u1_0.salt,
+        u1_0.status,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.user_id=?
